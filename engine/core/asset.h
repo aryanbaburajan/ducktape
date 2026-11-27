@@ -1,7 +1,7 @@
 /*
 MIT License
 
-Copyright (c) 2021 - 2025 Aryan Baburajan
+Copyright (c) 2021 - 2026 Aryan Baburajan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -29,6 +29,7 @@ SOFTWARE.
 #include <variant>
 
 #include "core/log.h"
+#include "core/platform.h"
 
 namespace dt {
 template <typename T>
@@ -41,9 +42,11 @@ class asset {
     }
 
     void load(const std::string &path) {
+        this->path = path;
         const std::filesystem::path absolute_path = get_absolute_path(path);
 
-        auto it = cache.find(path);
+        const auto key = absolute_path.lexically_normal().string();
+        auto it = cache.find(key);
 
         if (it == cache.end())
             LOG("loading asset from {}", path);
@@ -52,13 +55,12 @@ class asset {
             data = it->second;
         else {
             data = T::load(absolute_path);
-            cache[path] = data;
+            if (data) cache[key] = data;
         }
     }
 
     void make_local_copy() {
-        data = T::load(path);
-        stray.insert(data);
+        data = T::load(get_absolute_path(path));
     }
 
     T *operator->() {
@@ -82,18 +84,27 @@ class asset {
     }
 
     static std::filesystem::path get_absolute_path(const std::string &path) {
-        return std::filesystem::current_path() / "assets" / path;
+        const std::filesystem::path relative(path);
+        auto it = relative.begin();
+        if (it != relative.end() && *it == "engine") {
+            std::filesystem::path rest;
+            for (++it; it != relative.end(); ++it) rest /= *it;
+            return platform::executable_directory() / "engine-assets" / rest;
+        }
+        return std::filesystem::current_path() / "assets" / relative;
+    }
+
+    static void invalidate(const std::string &path) {
+        cache.erase(get_absolute_path(path).lexically_normal().string());
     }
 
     static void cleanup() {
         cache.clear();
-        stray.clear();
     }
 
   protected:
     std::shared_ptr<T> data = nullptr;
 
     static inline std::unordered_map<std::string, std::shared_ptr<T>> cache;
-    static inline std::unordered_set<std::shared_ptr<T>> stray;
 };
 } // namespace dt

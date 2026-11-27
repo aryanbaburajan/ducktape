@@ -38,6 +38,7 @@ out vec4 FragColor;
 
 struct Material {
     vec3 color;
+    float opacity;
     float shininess;
     sampler2D diffuse;
     sampler2D specular;
@@ -129,18 +130,24 @@ void main()
     vec3 viewDir = normalize(viewPos - FragPos);
 
     vec3 result = vec3(0);
+    bool hasLight = false;
 
     // Directional Lights
     for(int i = 0; i < MAX_LIGHT_NO; i++)
-        if (directionalLights[i].enabled)
+        if (directionalLights[i].enabled) {
+            hasLight = true;
             result += CalculateDirLight(directionalLights[i], norm, viewDir);
+        }
 
     // Point Lights
     for(int i = 0; i < MAX_LIGHT_NO; i++)
-        if (pointLights[i].enabled)
+        if (pointLights[i].enabled) {
+            hasLight = true;
             result += CalculatePointLight(pointLights[i], norm, FragPos, viewDir);
+        }
 
     vec4 texColor = texture(material.diffuse, TexCoords);
+    texColor *= vec4(material.color, material.opacity);
     if (texColor.a < 0.01) discard;
-    FragColor = texColor;
+    FragColor = vec4(hasLight ? result : texColor.rgb, texColor.a);
 }

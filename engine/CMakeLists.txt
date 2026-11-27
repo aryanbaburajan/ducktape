@@ -1,6 +1,6 @@
 # MIT License
 
-# Copyright (c) 2021 - 2025 Aryan Baburajan
+# Copyright (c) 2021 - 2026 Aryan Baburajan
 
 # Permission is hereby granted, free of charge, to any person obtaining a copy
 # of this software and associated documentation files (the "Software"), to deal
@@ -22,7 +22,19 @@
 
 cmake_minimum_required(VERSION 3.16)
 
-file(GLOB_RECURSE dt_source_list "${PROJECT_SOURCE_DIR}/engine/**/*.cpp" "${PROJECT_SOURCE_DIR}/engine/*.cpp")
+file(GLOB_RECURSE dt_source_list CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/engine/*.cpp")
 add_library(Ducktape ${dt_source_list})
 set_target_properties(Ducktape PROPERTIES prefix "")
+target_compile_features(Ducktape PUBLIC cxx_std_17)
+target_include_directories(Ducktape PUBLIC
+    "${PROJECT_SOURCE_DIR}/engine" "${PROJECT_SOURCE_DIR}/editor"
+    "${PROJECT_SOURCE_DIR}/lib" "${PROJECT_SOURCE_DIR}/lib/glm"
+    "${PROJECT_SOURCE_DIR}/lib/glfw/include" "${PROJECT_SOURCE_DIR}/lib/glad/include"
+    "${PROJECT_SOURCE_DIR}/lib/json/include" "${PROJECT_SOURCE_DIR}/lib/fmt/include"
+    "${PROJECT_SOURCE_DIR}/lib/entt/single_include" "${PROJECT_SOURCE_DIR}/lib/tracy/public")
+target_include_directories(Ducktape BEFORE PUBLIC "${DT_IMGUI_UPSTREAM_PARENT}")
+target_link_libraries(Ducktape PUBLIC assimp::assimp fmt glfw glad imgui OpenGL::GL Tracy::TracyClient ${CMAKE_DL_LIBS})
+if(WIN32)
+    target_link_libraries(Ducktape PRIVATE shell32)
+endif()
 target_precompile_headers(Ducktape PUBLIC "${PROJECT_SOURCE_DIR}/engine/dtpch.h")

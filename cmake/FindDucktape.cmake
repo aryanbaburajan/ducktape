@@ -15,8 +15,6 @@ set(Ducktape_INCLUDE_DIR
     ${Ducktape_ROOT_DIR}/lib/glm/;
     ${Ducktape_ROOT_DIR}/lib/glfw/include/;
     ${Ducktape_ROOT_DIR}/lib/glad/include/;
-    ${Ducktape_ROOT_DIR}/lib/assimp/include;
-    ${Ducktape_ROOT_DIR}/build/lib/assimp/include;
     ${Ducktape_ROOT_DIR}/lib/json/include/;
     ${Ducktape_ROOT_DIR}/lib/fmt/include/;
     ${Ducktape_ROOT_DIR}/lib/entt/single_include/;
@@ -24,7 +22,7 @@ set(Ducktape_INCLUDE_DIR
 )
 
 set(Ducktape_LIBRARY
-    assimp
+    assimp::assimp
     fmt
     glfw
     glad

@@ -1,7 +1,7 @@
 /*
 MIT License
 
-Copyright (c) 2021 - 2025 Aryan Baburajan
+Copyright (c) 2021 - 2026 Aryan Baburajan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -30,16 +30,15 @@ input_manager_t::input_manager_t(window_t *window) : window(window) {
     glfwSetKeyCallback(window->handle, key_callback);
     glfwSetMouseButtonCallback(window->handle, mouse_button_callback);
 
-    glfwPollEvents(); // helps fetch initial state
     double cur_pos_x, cur_pos_y;
     glfwGetCursorPos(window->handle, &cur_pos_x, &cur_pos_y);
     mouse_position = glm::vec2(cur_pos_x, cur_pos_y);
     mouse_delta = glm::vec2(0.f);
 
     std::fill(std::begin(key_down), std::end(key_down), false);
-    std::fill(std::begin(key_down_prev), std::end(key_down_prev), false);
+    std::fill(std::begin(key_pressed), std::end(key_pressed), false);
+    std::fill(std::begin(key_released), std::end(key_released), false);
     std::fill(std::begin(mouse_down), std::end(mouse_down), false);
-    std::fill(std::begin(mouse_down_prev), std::end(mouse_down_prev), false);
 }
 
 void input_manager_t::process_input() {
@@ -51,8 +50,8 @@ void input_manager_t::process_input() {
 }
 
 void input_manager_t::clear_tick_state() {
-    std::copy(std::begin(key_down), std::end(key_down), std::begin(key_down_prev));
-    std::copy(std::begin(mouse_down), std::end(mouse_down), std::begin(mouse_down_prev));
+    std::fill(std::begin(key_pressed), std::end(key_pressed), false);
+    std::fill(std::begin(key_released), std::end(key_released), false);
     mouse_delta = glm::vec2(0.f);
 }
 
@@ -65,19 +64,19 @@ glm::vec2 input_manager_t::get_mouse_delta() {
 }
 
 bool input_manager_t::is_mouse_down(int button) {
-    return mouse_down[button];
+    return button >= 0 && button < MAX_MOUSE_BUTTONS && mouse_down[button];
 }
 
 bool input_manager_t::is_key_down(int key) {
-    return key_down[key];
+    return key >= 0 && key < MAX_KEYS && key_down[key];
 }
 
 bool input_manager_t::was_key_pressed(int key) {
-    return key_down[key] && !key_down_prev[key];
+    return key >= 0 && key < MAX_KEYS && key_pressed[key];
 }
 
 bool input_manager_t::was_key_released(int key) {
-    return !key_down[key] && key_down_prev[key];
+    return key >= 0 && key < MAX_KEYS && key_released[key];
 }
 
 void input_manager_t::key_callback(GLFWwindow *window, int key, int scancode, int action, int mods) {
@@ -85,12 +84,16 @@ void input_manager_t::key_callback(GLFWwindow *window, int key, int scancode, in
         return;
 
     context_t *ctx = reinterpret_cast<context_t *>(glfwGetWindowUserPointer(window));
+    if (!ctx || !ctx->input_manager) return;
     input_manager_t *input = ctx->input_manager;
 
-    if (action == GLFW_PRESS)
+    if (action == GLFW_PRESS) {
         input->key_down[key] = true;
-    else if (action == GLFW_RELEASE)
+        input->key_pressed[key] = true;
+    } else if (action == GLFW_RELEASE) {
         input->key_down[key] = false;
+        input->key_released[key] = true;
+    }
 }
 
 void input_manager_t::mouse_button_callback(GLFWwindow *window, int button, int action, int mods) {
@@ -98,6 +101,7 @@ void input_manager_t::mouse_button_callback(GLFWwindow *window, int button, int 
         return;
 
     context_t *ctx = reinterpret_cast<context_t *>(glfwGetWindowUserPointer(window));
+    if (!ctx || !ctx->input_manager) return;
     input_manager_t *input = ctx->input_manager;
 
     if (action == GLFW_PRESS)

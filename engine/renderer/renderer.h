@@ -1,7 +1,7 @@
 /*
 MIT License
 
-Copyright (c) 2021 - 2025 Aryan Baburajan
+Copyright (c) 2021 - 2026 Aryan Baburajan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -29,9 +29,11 @@ SOFTWARE.
 // todo: remove unnecessary includes from headers and move it to source files across all files
 #include "components/camera.h"
 #include "core/window.h"
+#include "core/stage.h"
 #include "renderer/material.h"
 #include "renderer/mesh.h"
 #include "renderer/shader.h"
+#include "renderer/skybox.h"
 
 GLenum glCheckError_(const char *file, int line);
 #define glCheckError() glCheckError_(__FILE__, __LINE__)
@@ -40,6 +42,12 @@ namespace dt {
 class renderer_t {
   public:
     renderer_t(window_t *window);
+    ~renderer_t();
+
+    void resize_editor_view(glm::ivec2 size);
+    unsigned int editor_view_texture() const { return editor_color; }
+    void resize_game_view(glm::ivec2 size);
+    unsigned int game_view_texture() const { return game_color; }
 
     void update_shader_uniforms(shader_t &shader, const camera_component *active_camera);
     void render(context_t &ctx, float delta);
@@ -62,5 +70,12 @@ class renderer_t {
 
     // todo: use m_ prefix for private members
     const window_t *window;
+    unsigned int editor_framebuffer = 0, editor_color = 0, editor_depth = 0;
+    glm::ivec2 editor_size = {0, 0};
+    unsigned int game_framebuffer = 0, game_color = 0, game_depth = 0;
+    glm::ivec2 game_size = {0, 0};
+    void render_cameras(context_t &ctx, float dt, glm::ivec2 size, stage_t stage);
+    skybox_renderer skyboxes;
+    unsigned int fallback_diffuse = 0;
 };
 } // namespace dt

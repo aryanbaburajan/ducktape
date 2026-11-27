@@ -1,7 +1,7 @@
 /*
 MIT License
 
-Copyright (c) 2021 - 2025 Aryan Baburajan
+Copyright (c) 2021 - 2026 Aryan Baburajan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -36,15 +36,26 @@ sprite_renderer_component::sprite_renderer_component() : mesh(mesh_t::quad()), m
     material_asset.make_local_copy();
 }
 
+sprite_renderer_component::sprite_renderer_component(const sprite_renderer_component &other) : sprite_renderer_component() {
+    if (material_asset.has() && other.material_asset.has())
+        *material_asset.get() = *other.material_asset.get();
+}
+
+std::string sprite_renderer_component::sprite_path() const {
+    auto it = material_asset->texture_assets.find("diffuse");
+    return it == material_asset->texture_assets.end() ? std::string{} : it->second.path;
+}
+
 void sprite_renderer_component::set_sprite(const std::string &path) {
-    material_asset->texture_assets.emplace("diffuse", path);
+    asset<texture_t>::invalidate(path);
+    material_asset->texture_assets.insert_or_assign("diffuse", asset<texture_t>(path));
 }
 
 void sprite_renderer_system_t::render(context_t *ctx, float dt, const camera_component *active_camera) {
     auto view = ctx->scene_manager->scene.view<transform_component, sprite_renderer_component>();
 
     for (auto [entity, transform, sprite_renderer] : view.each()) {
-        if (sprite_renderer.material_asset.has()) {
+        if (sprite_renderer.material_asset.has() && sprite_renderer.material_asset->shader_asset.has()) {
             ctx->renderer->update_shader_uniforms(*sprite_renderer.material_asset->shader_asset.get(), active_camera);
             ctx->renderer->draw(transform.get_model_matrix(), sprite_renderer.mesh, *sprite_renderer.material_asset.get());
         }
@@ -58,8 +69,22 @@ void sprite_renderer_system_t::inspector(context_t *ctx, float dt, entt::entity 
         if (entity != selected_entity)
             continue;
 
-        if (ImGui::CollapsingHeader("Sprite Renderer")) {
-            // ImGui::Asset("material", &sprite_renderer.material_asset);
+        const bool header_open = ImGui::CollapsingHeader("Sprite Renderer", ImGuiTreeNodeFlags_CompactArrow);
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
+        bool remove_component = false;
+        if (ImGui::BeginPopupContextItem()) {
+            remove_component = ImGui::MenuItem("Remove Component");
+            ImGui::EndPopup();
+        }
+        ImGui::PopStyleVar();
+        if (remove_component) { ctx->scene_manager->scene.remove<sprite_renderer_component>(entity); return; }
+        if (header_open) {
+            auto &textures = sprite_renderer.material_asset->texture_assets;
+            auto it = textures.find("diffuse");
+            std::string path = it == textures.end() ? "" : it->second.path;
+            ImGui::PropertyLabel("Texture path");
+            if (ImGui::InputText("##Texture path", &path, ImGuiInputTextFlags_EnterReturnsTrue) && !path.empty())
+                sprite_renderer.set_sprite(path);
         }
     }
 }

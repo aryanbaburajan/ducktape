@@ -1,7 +1,7 @@
 /*
 MIT License
 
-Copyright (c) 2021 - 2025 Aryan Baburajan
+Copyright (c) 2021 - 2026 Aryan Baburajan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -26,11 +26,15 @@ SOFTWARE.
 
 namespace dt {
 class editor_t;
+class context_t;
 
 class panel_base {
   public:
     bool is_open = true;
 
+    virtual ~panel_base() = default;
+    virtual const char *name() const = 0;
+    virtual bool show_in_window_menu() const { return true; }
     virtual void start(context_t *ctx) = 0;
     virtual void draw(context_t *ctx, float dt) = 0;
 };

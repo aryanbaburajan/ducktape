@@ -1,56 +1,22 @@
-/*
-MIT License
-
-Copyright (c) 2021 - 2025 Aryan Baburajan
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/
-
 #pragma once
-
-#include "core/context.h"
-#include "core/platform.h"
+#include <filesystem>
+#include <string>
 
 namespace dt {
 class module {
   public:
-#ifdef _WIN32
-    hmodule dll_module;
-#endif
-#ifdef __linux__
-    void *dll_module;
-#endif
-
-    module(std::filesystem::path path);
+    explicit module(const std::filesystem::path &path);
     ~module();
-
-    template <typename T>
-    T get_symbol_address(const std::string &symbol_name) {
-#ifdef _WIN32
-        T address = (T)get_proc_address(dll_module, symbol_name.c_str());
-#endif
-#ifdef __linux__
-        T address = (T)dlsym(dll_module, symbol_name.c_str());
-#endif
-        std::string last_error = platform::get_last_error_as_string();
-        // if (last_error.size() == 0)
-        return address;
+    module(const module &) = delete;
+    module &operator=(const module &) = delete;
+    bool valid() const { return handle != nullptr; }
+    const std::string &error() const { return load_error; }
+    void *symbol(const char *name) const;
+    template <typename T> T get_symbol_address(const std::string &name) const {
+        return reinterpret_cast<T>(symbol(name.c_str()));
     }
+  private:
+    void *handle = nullptr;
+    std::string load_error;
 };
-} // namespace dt
+}

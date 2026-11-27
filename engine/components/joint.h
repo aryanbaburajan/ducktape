@@ -1,7 +1,7 @@
 /*
 MIT License
 
-Copyright (c) 2021 - 2025 Aryan Baburajan
+Copyright (c) 2021 - 2026 Aryan Baburajan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -31,7 +31,7 @@ SOFTWARE.
 namespace dt {
 class joint_component {
   public:
-    transform_component *joined_transform;
+    entt::entity target = entt::null;
     transform_component offset;
 };
 
@@ -39,5 +39,7 @@ class joint_system_t {
   public:
     void tick(context_t *ctx, float dt);
     void inspector(context_t *ctx, float dt, entt::entity selected_entity);
+  private:
+    bool warned_about_cycle = false;
 };
 } // namespace dt

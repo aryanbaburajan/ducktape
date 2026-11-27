@@ -1,7 +1,7 @@
 /*
 MIT License
 
-Copyright (c) 2021 - 2025 Aryan Baburajan
+Copyright (c) 2021 - 2026 Aryan Baburajan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -256,10 +256,11 @@ class input_manager_t {
     glm::vec2 mouse_position, mouse_delta;
 
     bool key_down[MAX_KEYS]{};
-    bool key_down_prev[MAX_KEYS]{};
+    bool key_pressed[MAX_KEYS]{};
+    bool key_released[MAX_KEYS]{};
 
     bool mouse_down[MAX_MOUSE_BUTTONS]{};
-    bool mouse_down_prev[MAX_MOUSE_BUTTONS]{};
+
 };
 
 } // namespace dt

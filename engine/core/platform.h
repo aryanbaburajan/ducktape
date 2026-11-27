@@ -1,7 +1,7 @@
 /*
 MIT License
 
-Copyright (c) 2021 - 2025 Aryan Baburajan
+Copyright (c) 2021 - 2026 Aryan Baburajan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -23,6 +23,8 @@ SOFTWARE.
 */
 
 #pragma once
+#include <filesystem>
+#include <string>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -34,6 +36,8 @@ SOFTWARE.
 namespace dt {
 namespace platform {
 std::string get_last_error_as_string();
+std::filesystem::path executable_directory();
+std::filesystem::path user_data_directory();
 void execute(const std::string &command);
 } // namespace platform
 } // namespace dt

@@ -1,7 +1,7 @@
 /*
 MIT License
 
-Copyright (c) 2021 - 2025 Aryan Baburajan
+Copyright (c) 2021 - 2026 Aryan Baburajan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -34,12 +34,13 @@ namespace dt {
 class shader_t {
   public:
     unsigned int id = 0;
-    int compilation_status;
+    int compilation_status = 0;
 
     shader_t(const std::unordered_map<GLenum, std::string> &shader_sources);
     ~shader_t();
 
     static std::shared_ptr<shader_t> load(const std::filesystem::path &path);
+    static bool parse_sources(const std::string &source, std::unordered_map<GLenum, std::string> &result);
 
     void use() const;
     void set_bool(const std::string &name, const bool value);
@@ -56,6 +57,7 @@ class shader_t {
     void set_mat4(const std::string &name, const glm::mat4 &mat);
 
   private:
-    static inline std::unordered_map<std::filesystem::path, shader_t> cache;
+    std::unordered_map<std::string, int> uniform_locations;
+    int uniform_location(const std::string &name);
 };
 } // namespace dt

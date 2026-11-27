@@ -1,7 +1,7 @@
 /*
 MIT License
 
-Copyright (c) 2021 - 2025 Aryan Baburajan
+Copyright (c) 2021 - 2026 Aryan Baburajan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -30,6 +30,7 @@ class scene_manager_t;
 class renderer_t;
 class input_manager_t;
 class editor_t;
+class camera_component;
 
 class context_t {
   public:
@@ -38,5 +39,8 @@ class context_t {
     dt::renderer_t *renderer = nullptr;
     dt::input_manager_t *input_manager = nullptr;
     dt::editor_t *editor = nullptr;
+    dt::camera_component *editor_camera = nullptr;
+    // Standalone games can request capture during runtime initialization.
+    bool capture_mouse_on_runtime_start = false;
 };
 } // namespace dt

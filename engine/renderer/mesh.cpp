@@ -1,7 +1,7 @@
 /*
 MIT License
 
-Copyright (c) 2021 - 2025 Aryan Baburajan
+Copyright (c) 2021 - 2026 Aryan Baburajan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -41,10 +41,10 @@ mesh_t::mesh_t(std::vector<vertex> vertices, std::vector<unsigned int> indices) 
 
     glBindBuffer(GL_ARRAY_BUFFER, vbo);
 
-    glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(vertex), &vertices[0], GL_STATIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(vertex), vertices.data(), GL_STATIC_DRAW);
 
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(unsigned int), &indices[0], GL_STATIC_DRAW);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(unsigned int), indices.data(), GL_STATIC_DRAW);
 
     // set the vertex attribute pointers
     // vertex positions
@@ -71,10 +71,19 @@ mesh_t::mesh_t(std::vector<vertex> vertices, std::vector<unsigned int> indices) 
     glBindVertexArray(0);
 }
 
+mesh_t::~mesh_t() {
+    glDeleteBuffers(1, &vbo);
+    glDeleteBuffers(1, &ebo);
+    glDeleteVertexArrays(1, &vao);
+}
+
+static std::unique_ptr<mesh_t> quad_mesh;
+void mesh_t::cleanup_quad() { quad_mesh.reset(); }
+
 mesh_t &mesh_t::quad() {
     std::vector<vertex> vertices;
     std::vector<unsigned int> indices;
-    vertex v0, v1, v2, v3;
+    vertex v0{}, v1{}, v2{}, v3{};
 
     v0.position = glm::vec3(-0.5f, -0.5f, 0.f);
     v1.position = glm::vec3(0.5f, -0.5f, 0.f);
@@ -94,7 +103,7 @@ mesh_t &mesh_t::quad() {
     vertices.push_back(v3);
     indices = {0, 1, 2, 0, 2, 3};
 
-    static mesh_t mesh(vertices, indices);
-    return mesh;
+    if (!quad_mesh) quad_mesh = std::make_unique<mesh_t>(vertices, indices);
+    return *quad_mesh;
 }
 } // namespace dt

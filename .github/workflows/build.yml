@@ -13,7 +13,9 @@ jobs:
     name: Windows Build
     runs-on: windows-2022
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - name: Configure
         run: |
           mkdir Build
@@ -28,7 +30,9 @@ jobs:
     name: Linux Build
     runs-on: ubuntu-latest
     steps: 
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - uses: awalsh128/cache-apt-pkgs-action@latest
         with:
           packages: libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev libglu1-mesa-dev libglfw3-dev libassimp-dev

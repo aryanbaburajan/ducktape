@@ -1,7 +1,7 @@
 /*
 MIT License
 
-Copyright (c) 2021 - 2025 Aryan Baburajan
+Copyright (c) 2021 - 2026 Aryan Baburajan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -37,6 +37,7 @@ std::shared_ptr<material_t> material_t::load(const std::filesystem::path &path) 
 
     // default uniforms
     mat->uniforms["color"] = uniform_value(glm::vec3{1.f, 1.f, 1.f});
+    mat->uniforms["opacity"] = uniform_value(1.f);
     mat->uniforms["shininess"] = uniform_value(32.f);
 
     return mat;

@@ -1,6 +1,6 @@
 # MIT License
 
-# Copyright(c) 2021 - 2025 Aryan Baburajan
+# Copyright(c) 2021 - 2026 Aryan Baburajan
 
 # Permission is hereby granted, free of charge, to any person obtaining a copy
 # of this software and associated documentation files(the "Software"), to deal
@@ -35,8 +35,8 @@ set(GLFW_BUILD_DOCS OFF)
 set(GLFW_BUILD_TESTS OFF)
 set(GLFW_BUILD_EXAMPLES OFF)
 
-option(DT_EDITOR "Build the editor." OFF)
-set(DT_EDITOR ON)
+option(DT_EDITOR "Build the editor." ON)
+option(DT_BUILD_PROFILER "Build the Tracy profiler application." OFF)
 
 message(STATUS "DT_EDITOR ${DT_EDITOR}")
 
@@ -49,26 +49,19 @@ endif()
 
 # set(CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/extern/assimp/cmake-modules;${CMAKE_MODULE_PATH}")
 
-set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}/build")
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}/build")
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+# Libraries live beside the executable and must remain discoverable after relocation.
+set(CMAKE_BUILD_RPATH_USE_ORIGIN TRUE)
 
 set(CMAKE_SHARED_LIBRARY_PREFIX "")
 
+if(NOT WIN32)
+    find_package(assimp REQUIRED CONFIG)
+endif()
 add_subdirectory("${PROJECT_SOURCE_DIR}/lib")
 
-set(CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake/;${CMAKE_MODULE_PATH}")
-set(Ducktape_ROOT_DIR "${PROJECT_SOURCE_DIR}")
-find_package(Ducktape REQUIRED)
-
-if(Ducktape_FOUND)
-    message(STATUS "Ducktape found.")
-else(Ducktape_FOUND)
-    message(STATUS "Ducktape not found.")
-endif()
-
-include_directories(${Ducktape_INCLUDE_DIR})
-link_directories(${Ducktape_LIBRARY_DIR})
-link_libraries(${Ducktape_LIBRARY})
+find_package(OpenGL REQUIRED)
 
 add_subdirectory("${PROJECT_SOURCE_DIR}/engine")
 if (DT_EDITOR)
@@ -76,3 +69,26 @@ if (DT_EDITOR)
 endif()
 add_subdirectory("${PROJECT_SOURCE_DIR}/runtime")
 add_subdirectory("${PROJECT_SOURCE_DIR}/sandbox")
+
+set(DT_PACKAGE_DIR "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}")
+if(CMAKE_CONFIGURATION_TYPES)
+    set(DT_PACKAGE_DIR "${DT_PACKAGE_DIR}/$<CONFIG>")
+endif()
+add_custom_target(DucktapeAssets ALL
+    COMMAND "${CMAKE_COMMAND}" "-DDT_PACKAGE_DIR=${DT_PACKAGE_DIR}" "-DDT_SOURCE_DIR=${PROJECT_SOURCE_DIR}"
+            -P "${PROJECT_SOURCE_DIR}/cmake/PackageAssets.cmake"
+    VERBATIM)
+add_dependencies(DucktapeRuntime DucktapeAssets)
+
+if(UNIX AND NOT APPLE)
+    # Desktop file name matches the Wayland app ID; use this build's executable.
+    file(GENERATE OUTPUT "${DT_PACKAGE_DIR}/ducktape.desktop" CONTENT
+"[Desktop Entry]\nType=Application\nName=Ducktape\nComment=Ducktape game engine\nExec=\"$<TARGET_FILE:DucktapeRuntime>\"\nIcon=${PROJECT_SOURCE_DIR}/branding/icon-small.png\nTerminal=false\nCategories=Development;\nStartupWMClass=Ducktape\n")
+endif()
+
+option(DT_BUILD_EXAMPLES "Build native scripting example" OFF)
+if(DT_BUILD_EXAMPLES)
+    add_library(native_script_example SHARED examples/native_script.cpp)
+    target_link_libraries(native_script_example PRIVATE Ducktape)
+    set_target_properties(native_script_example PROPERTIES PREFIX "")
+endif()

@@ -1,7 +1,7 @@
 /*
 MIT License
 
-Copyright (c) 2021 - 2025 Aryan Baburajan
+Copyright (c) 2021 - 2026 Aryan Baburajan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -43,6 +43,10 @@ class mesh_t {
 
     mesh_t(std::vector<vertex> _vertices, std::vector<unsigned int> _indices);
 
+    ~mesh_t();
+    mesh_t(const mesh_t &) = delete;
+    mesh_t &operator=(const mesh_t &) = delete;
     static mesh_t &quad();
+    static void cleanup_quad();
 };
 } // namespace dt

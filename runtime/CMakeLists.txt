@@ -1,6 +1,6 @@
 # MIT License
 
-# Copyright (c) 2021 - 2025 Aryan Baburajan
+# Copyright (c) 2021 - 2026 Aryan Baburajan
 
 # Permission is hereby granted, free of charge, to any person obtaining a copy
 # of this software and associated documentation files (the "Software"), to deal
@@ -24,6 +24,7 @@ cmake_minimum_required(VERSION 3.16)
 
 # Ducktape
 file(GLOB_RECURSE dtr_source_list "${PROJECT_SOURCE_DIR}/runtime/**/*.cpp" "${PROJECT_SOURCE_DIR}/runtime/*.cpp")
+list(APPEND dtr_source_list "${PROJECT_SOURCE_DIR}/sandbox/scripts/scene_explorer.cpp")
 add_executable(DucktapeRuntime ${dtr_source_list})
 
 if (DT_EDITOR)

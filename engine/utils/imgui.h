@@ -1,7 +1,7 @@
 /*
 MIT License
 
-Copyright (c) 2021 - 2025 Aryan Baburajan
+Copyright (c) 2021 - 2026 Aryan Baburajan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -43,6 +43,9 @@ ImVec2 operator+(const ImVec2 &iv2, const ImVec2 &otheriv2);
 
 bool Vec2(const char *label, glm::vec2 *vec2, const float drag_speed = 0.1f);
 bool Vec3(const char *label, glm::vec3 *vec3, const float drag_speed = 0.1f);
+bool Vec4(const char *label, glm::vec4 *vec4, const float drag_speed = 0.1f);
+// Place a property label to the left of its next editing widget.
+void PropertyLabel(const char *label, float min_widget_width = 110.0f);
 bool Color(const char *label, glm::vec3 *color, const float drag_speed = 1.0f);
 bool Color(const char *label, glm::vec4 *color, const float drag_speed = 1.0f);
 

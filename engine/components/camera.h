@@ -1,7 +1,7 @@
 /*
 MIT License
 
-Copyright (c) 2021 - 2025 Aryan Baburajan
+Copyright (c) 2021 - 2026 Aryan Baburajan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -28,6 +28,8 @@ SOFTWARE.
 #include "core/input_manager.h"
 #include "core/window.h"
 #include "scene/scene_manager.h"
+#include <array>
+#include <string>
 
 namespace dt {
 class transform_component;
@@ -35,14 +37,20 @@ class transform_component;
 class camera_component {
   public:
     float field_of_view = 75.f, near_plane = 0.1f, far_plane = 1000.f;
-    glm::mat4 projection, view;
+    glm::mat4 projection{1.f}, view{1.f};
     bool is_orthographic = false;
     unsigned int fbo, rbo, render_texture;
     glm::vec4 background_color = glm::vec4(0.15f, 0.15f, 0.15f, 0.15f);
-    GLFWwindow *render_target_window;
+    bool skybox_enabled = false;
+    // Asset-relative cubemap faces: +X, -X, +Y, -Y, +Z, -Z.
+    std::array<std::string, 6> skybox_faces{};
+    std::string skybox_error;
+    GLFWwindow *render_target_window = nullptr;
 
-    transform_component *shared_transform;
+    transform_component *shared_transform = nullptr;
 
+    bool valid_projection() const;
+    void sanitize_projection();
     void update_projection_view_matrix(const glm::ivec2 &window_size);
 };
 

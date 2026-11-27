@@ -1,7 +1,7 @@
 /*
 MIT License
 
-Copyright (c) 2021 - 2025 Aryan Baburajan
+Copyright (c) 2021 - 2026 Aryan Baburajan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -28,12 +28,12 @@ SOFTWARE.
 
 namespace dt {
 struct vertex {
-    glm::vec3 position;
-    glm::vec3 normal;
-    glm::vec2 tex_coords;
-    glm::vec3 tangent;
-    glm::vec3 bitangent;
-    int bone_i_ds[MAX_BONE_INFLUENCE];
-    float weights[MAX_BONE_INFLUENCE];
+    glm::vec3 position{0.f};
+    glm::vec3 normal{0.f};
+    glm::vec2 tex_coords{0.f};
+    glm::vec3 tangent{0.f};
+    glm::vec3 bitangent{0.f};
+    int bone_i_ds[MAX_BONE_INFLUENCE]{};
+    float weights[MAX_BONE_INFLUENCE]{};
 };
 } // namespace dt

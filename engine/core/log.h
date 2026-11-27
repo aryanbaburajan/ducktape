@@ -1,7 +1,7 @@
 /*
 MIT License
 
-Copyright (c) 2021 - 2025 Aryan Baburajan
+Copyright (c) 2021 - 2026 Aryan Baburajan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -78,15 +78,14 @@ SOFTWARE.
 #define ANSI_BG_BWHITE "\033[107m"
 
 // #ifndef NDEBUG
-#define LOG(...)             \
-    fmt::print("[LOG] ");    \
+#define LOG(...) do { \
+    fmt::print("[LOG] "); \
     fmt::print(__VA_ARGS__); \
-    fmt::println(ANSI_RESET);
-// #else
-// #define LOG(...) ;
-// #endif
+    fmt::println(ANSI_RESET); \
+} while (false)
 
-#define ERROR(...)                                     \
+#define ERROR(...) do { \
     fmt::print("{}[ERR]{} ", ANSI_BG_RED, ANSI_RESET); \
-    fmt::print(__VA_ARGS__);                           \
-    fmt::println(ANSI_RESET);
+    fmt::print(__VA_ARGS__); \
+    fmt::println(ANSI_RESET); \
+} while (false)

@@ -1,7 +1,7 @@
 /*
 MIT License
 
-Copyright (c) 2021 - 2025 Aryan Baburajan
+Copyright (c) 2021 - 2026 Aryan Baburajan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -34,6 +34,8 @@ texture_t::texture_t(unsigned char *data, int _width, int _height, int _noChanne
     GLenum format;
     if (no_channels == 1)
         format = GL_RED;
+    else if (no_channels == 2)
+        format = GL_RG;
     else if (no_channels == 3)
         format = GL_RGB;
     else if (no_channels == 4)
@@ -41,14 +43,12 @@ texture_t::texture_t(unsigned char *data, int _width, int _height, int _noChanne
     else
         format = GL_RGB;
 
-    if (width % 4 == 0)
-        glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-    else
-        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
     glBindTexture(GL_TEXTURE_2D, id);
     glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, data);
     glGenerateMipmap(GL_TEXTURE_2D);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
 
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
@@ -58,14 +58,16 @@ texture_t::texture_t(unsigned char *data, int _width, int _height, int _noChanne
     LOG("loaded texture of size {}x{} with id {}", width, height, id);
 }
 
+texture_t::~texture_t() { glDeleteTextures(1, &id); }
+
 std::shared_ptr<texture_t> texture_t::load(const std::filesystem::path &path) {
     stbi_set_flip_vertically_on_load(true);
 
     int width, height, no_channels;
-    unsigned char *data = stbi_load(path.c_str(), &width, &height, &no_channels, 0);
+    unsigned char *data = stbi_load(path.string().c_str(), &width, &height, &no_channels, 0);
 
     if (!data) {
-        ERROR("failed to load texture: {}", path.c_str());
+        ERROR("failed to load texture: {}", path.string());
         return nullptr;
     }
 

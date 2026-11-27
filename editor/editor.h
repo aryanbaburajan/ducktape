@@ -1,7 +1,7 @@
 /*
 MIT License
 
-Copyright (c) 2021 - 2025 Aryan Baburajan
+Copyright (c) 2021 - 2026 Aryan Baburajan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -25,13 +25,24 @@ SOFTWARE.
 #pragma once
 
 #include "panels/panel_base.h"
+#include <filesystem>
+#include <functional>
+#include <unordered_map>
+
+struct GLFWwindow;
 
 namespace dt {
 class context_t;
+class window_t;
 
 class editor_t {
   public:
     std::vector<std::shared_ptr<panel_base>> panels;
+    bool editor_view_open = true;
+    bool editor_view_visible = false;
+    bool game_view_open = true;
+    bool game_view_visible = false;
+    bool game_view_focused = false;
 
     enum state {
         runtime,
@@ -51,15 +62,37 @@ class editor_t {
         return nullptr;
     }
 
-    void new_frame();
+    void new_frame(context_t *ctx);
     void end_frame();
+    void set_game_mouse_capture(bool capture);
+    bool game_mouse_captured() const { return owns_game_mouse_capture; }
 
+    void show_scene_message(const std::string &message) { scene_message = message; show_scene_result = true; }
     void start(context_t *ctx);
     void draw(context_t *ctx, float dt);
 
-    void setup_ImGui_style();
+    // Extensions are case-insensitive; handlers receive an absolute path and report errors.
+    using asset_open_handler = std::function<bool(const std::filesystem::path &, std::string &)>;
+    void register_asset_open_handler(std::string extension, asset_open_handler handler);
+    bool open_asset(const std::filesystem::path &path, std::string &error);
+    std::string poll_asset_open_errors();
+
 
   private:
+    std::string scene_message;
+    bool confirm_scene_reload = false;
+    bool show_scene_result = false;
+    bool apply_default_layout = false;
+    int pending_window_width = 0, pending_window_height = 0;
+    void build_default_layout(ImGuiID dockspace, const ImVec2 &size);
     ImGuiID dockspace_id;
+    GLFWwindow *window_handle = nullptr;
+    bool owns_game_mouse_capture = false;
+    bool previous_accepting_events = true;
+    bool previous_no_mouse = false;
+    int previous_cursor_mode = 0;
+    std::unordered_map<std::string, asset_open_handler> asset_open_handlers;
+    struct pending_asset_open { int process_id; std::filesystem::path path; };
+    std::vector<pending_asset_open> pending_asset_opens;
 };
 } // namespace dt

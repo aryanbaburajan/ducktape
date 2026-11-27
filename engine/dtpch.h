@@ -1,7 +1,7 @@
 /*
 MIT License
 
-Copyright (c) 2021 - 2025 Aryan Baburajan
+Copyright (c) 2021 - 2026 Aryan Baburajan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -63,6 +63,11 @@ SOFTWARE.
 #include <imgui/imgui.h>
 #include <imgui/imgui_internal.h>
 #include <imgui/misc/cpp/imgui_stdlib.h>
+
+#ifdef DT_IMGUI_UPSTREAM
+// The local fork draws a compact arrow; upstream uses the standard header arrow.
+constexpr ImGuiTreeNodeFlags ImGuiTreeNodeFlags_CompactArrow = 0;
+#endif
 
 #include <imguizmo/ImGuizmo.h>
 

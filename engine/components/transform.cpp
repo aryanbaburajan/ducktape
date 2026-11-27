@@ -1,7 +1,7 @@
 /*
 MIT License
 
-Copyright (c) 2021 - 2025 Aryan Baburajan
+Copyright (c) 2021 - 2026 Aryan Baburajan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -28,6 +28,10 @@ SOFTWARE.
 #include <utils/math.h>
 
 #include "components/transform.h"
+#include "components/camera.h"
+#include "components/joint.h"
+#include "components/model_renderer.h"
+#include "components/sprite_renderer.h"
 #include "core/context.h"
 #include "scene/scene_manager.h"
 
@@ -77,16 +81,31 @@ void transform_system_t::inspector(context_t *ctx, float dt, entt::entity select
         if (entity != selected_entity)
             continue;
 
-        if (ImGui::CollapsingHeader("Transform")) {
+        const bool header_open = ImGui::CollapsingHeader("Transform", ImGuiTreeNodeFlags_CompactArrow);
+        bool remove_component = false;
+        {
+            ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
             if (ImGui::BeginPopupContextItem()) {
                 if (ImGui::MenuItem("Reset")) {
                     transform_component.position = glm::vec3(0);
                     transform_component.set_euler_rotation(glm::vec3(0));
                     transform_component.scale = glm::vec3(1);
                 }
+                const bool required = ctx->scene_manager->scene.any_of<camera_component, joint_component, model_renderer_component, sprite_renderer_component>(entity) ||
+                                      ctx->scene_manager->registered_component_requires_transform(entity);
+                remove_component = ImGui::MenuItem("Remove Component", nullptr, false, !required);
+                if (required && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+                    ImGui::SetTooltip("Remove components that require Transform first.");
                 ImGui::EndPopup();
             }
-
+            ImGui::PopStyleVar();
+        }
+        if (remove_component) {
+            auto &scene = ctx->scene_manager->scene;
+            scene.remove<dt::transform_component>(entity);
+            return;
+        }
+        if (header_open) {
             ImGui::Vec3("position", &transform_component.position);
 
             glm::vec3 euler_angles = transform_component.get_euler_rotation();

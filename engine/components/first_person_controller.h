@@ -1,7 +1,7 @@
 /*
 MIT License
 
-Copyright (c) 2021 - 2025 Aryan Baburajan
+Copyright (c) 2021 - 2026 Aryan Baburajan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -36,10 +36,12 @@ class camera_component;
 class first_person_controller_component {
   public:
     float speed = 5.0f;
-    float sensitivity = 25.0f;
+    float sensitivity = 0.1f;
     bool can_fly = false;
-    transform_component *head_transform;
-    transform_component *body_transform;
+    // Null means the camera on this entity. A separate camera follows the body.
+    entt::entity camera_entity = entt::null;
+    entt::entity head_entity = entt::null;
+    entt::entity body_entity = entt::null;
 
     static void move(const glm::vec3 input, const float speed, transform_component &body_transform);
     static void look(const glm::vec2 input, const float sensitivity, transform_component &head_transform, transform_component &body_transform);
@@ -52,5 +54,7 @@ class first_person_controller_system_t {
     void init(context_t *ctx);
     void tick(context_t *ctx, float dt);
     void inspector(context_t *ctx, float dt, entt::entity selected_entity);
+  private:
+    bool mouse_was_captured = false;
 };
 } // namespace dt

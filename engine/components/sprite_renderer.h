@@ -1,7 +1,7 @@
 /*
 MIT License
 
-Copyright (c) 2021 - 2025 Aryan Baburajan
+Copyright (c) 2021 - 2026 Aryan Baburajan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -34,8 +34,11 @@ class camera_component;
 class sprite_renderer_component {
   public:
     sprite_renderer_component();
+    sprite_renderer_component(const sprite_renderer_component &other);
 
     void set_sprite(const std::string &path);
+    std::string sprite_path() const;
+    const mesh_t *rendered_mesh() const { return material_asset.has() && material_asset->shader_asset.has() ? &mesh : nullptr; }
 
   protected:
     asset<material_t> material_asset;

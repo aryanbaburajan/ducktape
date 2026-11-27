@@ -1,7 +1,7 @@
 /*
 MIT License
 
-Copyright (c) 2021 - 2025 Aryan Baburajan
+Copyright (c) 2021 - 2026 Aryan Baburajan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -38,6 +38,7 @@ class material_t {
   public:
     asset<shader_t> shader_asset;
     std::unordered_map<std::string, asset<texture_t>> texture_assets;
+    std::shared_ptr<texture_t> diffuse_texture;
     std::unordered_map<std::string, uniform_value> uniforms;
 
     material_t();

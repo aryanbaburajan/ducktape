@@ -1,7 +1,8 @@
+#include <utils/imgui.h>
 /*
 MIT License
 
-Copyright (c) 2021 - 2025 Aryan Baburajan
+Copyright (c) 2021 - 2026 Aryan Baburajan
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -37,8 +38,18 @@ void tag_system_t::inspector(context_t *ctx, float dt, entt::entity selected_ent
         if (entity != selected_entity)
             continue;
 
-        if (ImGui::CollapsingHeader("Tag")) {
-            ImGui::InputText("name", &tag.name);
+        const bool header_open = ImGui::CollapsingHeader("Tag", ImGuiTreeNodeFlags_CompactArrow);
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
+        bool remove_component = false;
+        if (ImGui::BeginPopupContextItem()) {
+            remove_component = ImGui::MenuItem("Remove Component");
+            ImGui::EndPopup();
+        }
+        ImGui::PopStyleVar();
+        if (remove_component) { ctx->scene_manager->scene.remove<tag_component>(entity); return; }
+        if (header_open) {
+            ImGui::PropertyLabel("name");
+            ImGui::InputText("##name", &tag.name);
         }
     }
 }
