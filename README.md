@@ -3,7 +3,7 @@ A high-performance 3D game engine developed from scratch in C++ with focus on re
 
 ![Screenshot](./branding/editor-screenshot.png)
 
-### [Video Demo](https://www.youtube.com/watch?v=TGBrZrPsNwQ)
+### [Video Demo](https://www.youtube.com/watch?v=OPWtP6mBRm0)
 
 ### Core Features:
 
@@ -34,7 +34,7 @@ cmake --build --preset debug -j
 
 Use the `release` preset for an optimized build. The executable defaults to an editable sandbox in the user data directory (`$XDG_DATA_HOME/ducktape/sandbox`, or `~/.local/share/ducktape/sandbox` on Linux; `%LOCALAPPDATA%/ducktape/sandbox` on Windows), independent of the working directory; pass a project directory containing `assets/` as its first argument to use another project. On first launch the bundled sandbox is copied there without overwriting existing files; deleting a build directory will not delete the project. Existing build-local sandbox data is copied on that first launch. Sandbox script source is in `sandbox/scripts/`. Each build directory has its own `bin/` output. With CMake 3.16–3.19, use `cmake -S . -B build/debug -DCMAKE_BUILD_TYPE=Debug` and `cmake --build build/debug` instead. Use `-DDT_EDITOR=OFF` when configuring for a runtime without the editor. Set `-DDT_BUILD_PROFILER=ON` to build the Tracy profiler; this additionally requires TBB and downloads profiler dependencies.
 
-The project uses the official Dear ImGui docking commit `5c7c293a66d7a659d4e6a1abdf18291ce004c07e`, exported into the build directory. Git and that commit in the local ImGui object database are required. The previous local fork, including its commits and uncommitted changes, is preserved in `imgui-fork-changes.local.patch` and the existing `lib/imgui` submodule checkout for recovery. Official ImGui does not include the fork's custom styling and compact component-header arrows.
+The editor uses the upstream Dear ImGui 1.93.1 docking release and ImGuizmo 1.10, checked out as submodules.
 
 ### Project scenes
 

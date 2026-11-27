@@ -32,7 +32,6 @@ target_include_directories(Ducktape PUBLIC
     "${PROJECT_SOURCE_DIR}/lib/glfw/include" "${PROJECT_SOURCE_DIR}/lib/glad/include"
     "${PROJECT_SOURCE_DIR}/lib/json/include" "${PROJECT_SOURCE_DIR}/lib/fmt/include"
     "${PROJECT_SOURCE_DIR}/lib/entt/single_include" "${PROJECT_SOURCE_DIR}/lib/tracy/public")
-target_include_directories(Ducktape BEFORE PUBLIC "${DT_IMGUI_UPSTREAM_PARENT}")
 target_link_libraries(Ducktape PUBLIC assimp::assimp fmt glfw glad imgui OpenGL::GL Tracy::TracyClient ${CMAKE_DL_LIBS})
 if(WIN32)
     target_link_libraries(Ducktape PRIVATE shell32)

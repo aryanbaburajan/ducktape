@@ -234,7 +234,7 @@ class resource_browser_panel : public panel_base {
                     draw->AddRectFilled(ImVec2(x, y + 7.f), ImVec2(x + 38.f, y + 31.f), color, 3.f);
                     draw->AddRectFilled(ImVec2(x + 2.f, y + 3.f), ImVec2(x + 17.f, y + 12.f), color, 3.f);
                 } else {
-                    draw->AddRect(ImVec2(x + 5.f, y), ImVec2(x + 33.f, y + 37.f), color, 3.f, 0, 2.f);
+                    draw->AddRect(ImVec2(x + 5.f, y), ImVec2(x + 33.f, y + 37.f), color, 3.f, 2.f);
                     const char *kind = is_model(path) ? "3D" : is_image(path) ? "IMG" : "FILE";
                     ImVec2 size = ImGui::CalcTextSize(kind);
                     draw->AddText(ImVec2(x + (38.f - size.x) * .5f, y + 12.f), color, kind);

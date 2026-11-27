@@ -69,7 +69,7 @@ SOFTWARE.
 constexpr ImGuiTreeNodeFlags ImGuiTreeNodeFlags_CompactArrow = 0;
 #endif
 
-#include <imguizmo/ImGuizmo.h>
+#include <ImGuizmo.h>
 
 #define JSON_DIAGNOSTICS 1
 #include <nlohmann/json.hpp>

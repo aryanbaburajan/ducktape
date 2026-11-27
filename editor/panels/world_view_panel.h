@@ -24,7 +24,7 @@ SOFTWARE.
 
 #pragma once
 
-#include <imguizmo/ImGuizmo.h>
+#include <ImGuizmo.h>
 #include <utils/imgui.h>
 
 #include "components/camera.h"
@@ -281,14 +281,14 @@ class world_view_panel : public panel_base {
                 draw->AddTriangleFilled(ImVec2(c.x+r+2,c.y-1), ImVec2(c.x+r-3,c.y-4), ImVec2(c.x+r-3,c.y+2), fg);
             } else if (i == 2) {
                 draw->AddLine(ImVec2(c.x-r,c.y+r), ImVec2(c.x+r,c.y-r), fg, 1.5f);
-                draw->AddRect(ImVec2(c.x+r-3,c.y-r-3), ImVec2(c.x+r+2,c.y-r+2), fg, 0.f, 0, 1.5f);
-                draw->AddRect(ImVec2(c.x-r-2,c.y+r-2), ImVec2(c.x-r+2,c.y+r+2), fg, 0.f, 0, 1.5f);
+                draw->AddRect(ImVec2(c.x+r-3,c.y-r-3), ImVec2(c.x+r+2,c.y-r+2), fg, 0.f, 1.5f);
+                draw->AddRect(ImVec2(c.x-r-2,c.y+r-2), ImVec2(c.x-r+2,c.y+r+2), fg, 0.f, 1.5f);
             } else if (i == 3) {
                 draw->AddCircle(c, r, fg, 20, 1.3f);
                 draw->AddEllipse(c, ImVec2(r*.45f,r), fg, 0.f, 20, 1.1f);
                 draw->AddLine(ImVec2(c.x-r,c.y), ImVec2(c.x+r,c.y), fg, 1.1f);
             } else if (i == 4) {
-                draw->AddRect(ImVec2(c.x-r,c.y-r), ImVec2(c.x+r,c.y+r), fg, 0.f, 0, 1.3f);
+                draw->AddRect(ImVec2(c.x-r,c.y-r), ImVec2(c.x+r,c.y+r), fg, 0.f, 1.3f);
                 draw->AddLine(ImVec2(c.x,c.y-r), ImVec2(c.x,c.y+r), fg, 1.1f);
                 draw->AddLine(ImVec2(c.x-r,c.y), ImVec2(c.x+r,c.y), fg, 1.1f);
             } else {
